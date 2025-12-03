@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SM CSC SENTER</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body{
+      margin:0;
+      padding:0;
+      background:radial-gradient(circle at top, #111, #000);
+      font-family: Arial, sans-serif;
+      color:#fff;
+      text-align:center;
+    }
+
+    /* Moving border */
+    @keyframes borderMove {
+      0% {box-shadow: 0 0 10px red;}
+      25% {box-shadow: 0 0 10px blue;}
+      50% {box-shadow: 0 0 10px green;}
+      75% {box-shadow: 0 0 10px yellow;}
+      100% {box-shadow: 0 0 10px red;}
+    }
+
+    .wrapper{
+      border:3px solid transparent;
+      animation: borderMove 2s infinite linear;
+      padding:20px;
+      min-height:100vh;
+    }
+
+    h1{
+      font-size:50px;
+      color:#00f7ff;
+      text-shadow:0 0 15px #00f7ff;
+    }
+
+    .warning{
+      color:yellow;
+      font-weight:bold;
+      margin:10px 0 30px;
+    }
+
+    input,button{
+      padding:10px;
+      margin:5px;
+      width:260px;
+      border-radius:5px;
+      border:none;
+    }
+
+    button{
+      background:#00f7ff;
+      color:black;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .hidden{display:none;}
+
+    .photos{
+      display:flex;
+      gap:20px;
+      justify-content:center;
+      margin-top:20px;
+      flex-wrap:wrap;
+    }
+
+    .photo{
+      width:320px;
+      height:180px;
+      border:2px solid cyan;
+      background-size:cover;
+      background-position:center;
+    }
+
+    /* Aap baad me images dalna */
+    .photo1{background-image:url('photo1.jpg');}
+    .photo2{background-image:url('photo2.jpg');}
+    .photo3{background-image:url('photo3.jpg');}
+
+    table{
+      width:100%;
+      margin-top:20px;
+      border-collapse: collapse;
+    }
+
+    td,th{
+      border:1px solid #00f7ff;
+      padding:10px;
+    }
+
+    footer{
+      margin-top:30px;
+      font-size:14px;
+      color:#aaa;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<h1>SM CSC SENTER</h1>
+
+<div class="warning">
+⚠ WARNING: Sirf WhatsApp Number se hi ID banaye | 1 Number = 1 ID
+</div>
+
+<!-- MAIN MENU -->
+<div id="mainMenu">
+  <button onclick="showRetail()">Retailer Login / Signup</button>
+  <button onclick="showAdmin()">Admin Panel</button>
+</div>
+
+<!-- RETAILER SECTION -->
+<div id="retailSection" class="hidden">
+
+<h2>Retailer Signup</h2>
+<input id="rname" placeholder="Full Name"><br>
+<input id="rphone" placeholder="WhatsApp Number"><br>
+<input id="rpass" type="password" placeholder="Password"><br>
+<button onclick="signup()">Signup</button>
+
+<h2>Retailer Login</h2>
+<input id="lphone" placeholder="WhatsApp Number"><br>
+<input id="lpass" type="password" placeholder="Password"><br>
+<button onclick="login()">Login</button><br><br>
+
+<button onclick="goBack()">Back</button>
+</div>
+
+<!-- RETAILER PAGE -->
+<div id="retailerPage" class="hidden">
+<h2>Welcome Retailer</h2>
+
+<div class="photos">
+  <div class="photo photo1"></div>
+  <div class="photo photo2"></div>
+  <div class="photo photo3"></div>
+</div>
+
+<p>You can now work as Retailer</p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminSection" class="hidden">
+
+<h2>ADMIN PANEL</h2>
+<input id="adminPass" type="password" placeholder="Admin Password">
+<button onclick="adminLogin()">Login</button>
+
+<div id="adminData" class="hidden">
+<h3>Registered Retailers</h3>
+<table>
+  <thead><tr><th>Name</th><th>Number</th><th>Password</th></tr></thead>
+  <tbody id="tableData"></tbody>
+</table>
+</div>
+
+<button onclick="goBack()">Back</button>
+</div>
+
+<footer>
+© Copyright SMSTUDIO AND DIrECTER SHETTY AICH
+</footer>
+
+</div>
+
+<script>
+
+function showRetail(){
+  hideAll();
+  document.getElementById("retailSection").style.display="block";
+}
+
+function showAdmin(){
+  hideAll();
+  document.getElementById("adminSection").style.display="block";
+}
+
+function goBack(){
+  hideAll();
+  document.getElementById("mainMenu").style.display="block";
+}
+
+function hideAll(){
+  document.getElementById("mainMenu").style.display="none";
+  document.getElementById("retailSection").style.display="none";
+  document.getElementById("retailerPage").style.display="none";
+  document.getElementById("adminSection").style.display="none";
+  document.getElementById("adminData").style.display="none";
+}
+
+/* SIGNUP */
+function signup(){
+  let name = rname.value;
+  let phone = rphone.value;
+  let pass = rpass.value;
+
+  if(localStorage.getItem(phone)){
+    alert("Is number se ID already bani hui hai!");
+    return;
+  }
+
+  let user = {name, phone, pass};
+  localStorage.setItem(phone, JSON.stringify(user));
+  alert("Signup Successful!");
+}
+
+/* LOGIN */
+function login(){
+  let phone = lphone.value;
+  let pass = lpass.value;
+
+  let data = localStorage.getItem(phone);
+
+  if(!data){
+    alert("ID not found");
+    return;
+  }
+
+  let user = JSON.parse(data);
+
+  if(user.pass === pass){
+    hideAll();
+    document.getElementById("retailerPage").style.display="block";
+  } else {
+    alert("Wrong password");
+  }
+}
+
+/* ADMIN LOGIN */
+function adminLogin(){
+  let pass = adminPass.value;
+  if(pass !== "admin123"){
+    alert("Wrong Admin Password");
+    return;
+  }
+  document.getElementById("adminData").style.display="block";
+  loadUsers();
+}
+
+function loadUsers(){
+  let table = document.getElementById("tableData");
+  table.innerHTML="";
+
+  for(let i=0; i<localStorage.length; i++){
+    let key = localStorage.key(i);
+    let user = JSON.parse(localStorage.getItem(key));
+
+    if(user && user.phone){
+      let row = `<tr><td>${user.name}</td><td>${user.phone}</td><td>${user.pass}</td></tr>`;
+      table.innerHTML += row;
+    }
+  }
+}
+
+function logout(){
+  location.reload();
+}
+
+</script>
+
+</body>
+</html>
